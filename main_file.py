@@ -5,12 +5,15 @@ import os
 from datetime import datetime
 import requests
 import media
+import news
+from dotenv import load_dotenv
+
+load_dotenv()
  # your custom media dictionary
 # from news import read_news
 # Initialize recognizer and TTS engine
 recognizer = sr.Recognizer()   
 engine = pyttsx3.init()
-newsapi="b109d77c17cc49518172f344a1dada07"
  
 # Set voice: 0 for male, 1 for female
 voices = engine.getProperty('voices')
@@ -69,7 +72,7 @@ def play_media(name):
 #webbrowser.open(f"https://www.youtube.com/results?search_query={name}")
 
 def get_weather(city):
-    api_key = "720e50349255afc8cd6d50910d6f1a50"  # 🔁 Replace this with your OpenWeatherMap API key
+    api_key = os.getenv("OPENWEATHER_API_KEY")
     url = f"http://api.openweathermap.org/data/2.5/weather?q={city}&appid={api_key}&units=metric"
     try:
         response = requests.get(url)
@@ -84,7 +87,9 @@ def get_weather(city):
         speak(f"Error while fetching weather: {e}")
 
 def process_command(command):
-    if "google" in command:
+    if "news" in command or news.is_news_followup(command):
+        news.handle_news(command, speak)
+    elif "google" in command:
         webbrowser.open("https://www.google.com")
         speak("Opening Google.")
     elif "youtube" in command:
@@ -99,23 +104,6 @@ def process_command(command):
     elif "time" in command:
         now = datetime.now().strftime("%I:%M %p")
         speak(f"The current time is {now}")
-
-    elif "news" in command:
-       r = requests.get(f"https://newsapi.org/v2/top-headlines?country=in&apiKey={newsapi}")
-     
-       if r.status_code == 200:
-        data = r.json()
-        articles = data.get('articles', [])
-        
-        if not articles:
-            speak("Sorry, I couldn't find any news articles.")
-        else:
-            speak("Here are the top news headlines.")
-            for article in articles[:5]:  # Limit to top 5
-                title = article.get('title')
-                if title:
-                    speak(title)
-       
 
     elif "weather" in command:
    
